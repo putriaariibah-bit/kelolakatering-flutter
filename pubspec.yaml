@@ -1,5 +1,5 @@
 name: kelola_katering
-description: "A new Flutter project."
+description: "KelolaKatering: pencatatan pesanan, nota, dan rekap pendapatan usaha katering multi-role."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -78,7 +78,7 @@ flutter:
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
 
-  # Logo Mustika Ayu Catering (garis biru #1F3A5F, latar transparan).
+  # Logo bawaan usaha (garis biru #1F3A5F, latar transparan).
   assets:
     - assets/images/
 

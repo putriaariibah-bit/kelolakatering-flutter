@@ -49,3 +49,6 @@ app.*.map.json
 
 # Firebase Hosting cache
 .firebase/
+
+# Alias project Firebase lokal (pakai .firebaserc.example sebagai templat)
+.firebaserc

@@ -138,8 +138,29 @@ void main() {
     expect(find.text('andi@contoh.com'), findsOneWidget);
   });
 
+  test('Lapisan layanan menolak karyawan menghapus pesanan', () async {
+    final id = await repo.tambahPesanan(pesananUji());
+    Akun.aktif.value = const Akun(usahaId: 'u', peran: Peran.karyawan);
+
+    await expectLater(repo.hapusPesanan(id), throwsA(isA<OperasiDitolak>()));
+    await expectLater(
+      repo.undangKaryawan('a@contoh.com', 'Usaha'),
+      throwsA(isA<OperasiDitolak>()),
+    );
+    expect(await repo.pantauPesanan().first, hasLength(1));
+  });
+
+  test('Lapisan layanan menolak pemilik biasa mengubah status usaha', () async {
+    await expectLater(
+      repo.aturAktifUsaha('a', false),
+      throwsA(isA<OperasiDitolak>()),
+    );
+  });
+
   testWidgets('Super Admin menonaktifkan usaha lain setelah konfirmasi',
       (tester) async {
+    Akun.aktif.value =
+        const Akun(usahaId: 'a', peran: Peran.pemilik, superAdmin: true);
     repo.semuaUsaha['a'] = const RingkasanUsaha(
         id: 'a', nama: 'Mustika Ayu Catering', alamat: '', whatsapp: '',
         aktif: true);

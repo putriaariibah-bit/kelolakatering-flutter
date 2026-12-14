@@ -138,25 +138,44 @@ class RepositoriFirestore implements Repositori {
       .snapshots()
       .map((s) => [for (final d in s.docs) Undangan.fromMap(d.id, d.data())]);
 
-  @override
-  Future<void> undangKaryawan(String email, String namaUsaha) => _db
-      .collection('undangan')
-      .doc(Undangan.rapikanEmail(email))
-      .set(
-        Undangan(
-          email: Undangan.rapikanEmail(email),
-          usahaId: _usaha.id,
-          namaUsaha: namaUsaha,
-        ).toMap(),
-      );
+  // Lapisan layanan memeriksa peran sebelum menulis ke Firestore; Security
+  // Rules memeriksa lagi di sisi server.
 
   @override
-  Future<void> batalkanUndangan(String email) =>
-      _db.collection('undangan').doc(Undangan.rapikanEmail(email)).delete();
+  Future<void> undangKaryawan(String email, String namaUsaha) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
+    final e = Undangan.rapikanEmail(email);
+    await _db
+        .collection('undangan')
+        .doc(e)
+        .set(
+          Undangan(email: e, usahaId: _usaha.id, namaUsaha: namaUsaha).toMap(),
+        );
+  }
 
   @override
-  Future<void> keluarkanAnggota(String uid) =>
-      _usaha.collection('anggota').doc(uid).delete();
+  Future<void> batalkanUndangan(String email) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
+    await _db
+        .collection('undangan')
+        .doc(Undangan.rapikanEmail(email))
+        .delete();
+  }
+
+  @override
+  Future<void> keluarkanAnggota(String uid) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
+    await _usaha.collection('anggota').doc(uid).delete();
+  }
 
   @override
   Stream<List<RingkasanUsaha>> pantauSemuaUsaha() =>
@@ -167,8 +186,13 @@ class RepositoriFirestore implements Repositori {
           );
 
   @override
-  Future<void> aturAktifUsaha(String usahaId, bool aktif) =>
-      _db.collection('usaha').doc(usahaId).update({'aktif': aktif});
+  Future<void> aturAktifUsaha(String usahaId, bool aktif) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.superAdmin,
+      'Hanya Super Admin yang boleh mengubah status usaha.',
+    );
+    await _db.collection('usaha').doc(usahaId).update({'aktif': aktif});
+  }
 
   CollectionReference<Map<String, dynamic>> get _pelanggan =>
       _usaha.collection('pelanggan');
@@ -281,6 +305,10 @@ class RepositoriFirestore implements Repositori {
 
   @override
   Future<void> hapusPesanan(String id) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehHapusPesanan,
+      'Hanya pemilik yang boleh menghapus pesanan.',
+    );
     final ref = _pesanan.doc(id);
     final riwayat = await ref.collection('riwayat').get();
     final batch = _db.batch();

@@ -129,6 +129,22 @@ class RingkasanUsaha {
       );
 }
 
+/// Operasi ditolak lapisan layanan karena peran akun tidak berhak,
+/// misalnya karyawan mencoba menghapus pesanan.
+class OperasiDitolak implements Exception {
+  final String pesan;
+
+  const OperasiDitolak(this.pesan);
+
+  /// Melempar [OperasiDitolak] bila [boleh] bernilai false.
+  static void pastikan(bool boleh, String pesan) {
+    if (!boleh) throw OperasiDitolak(pesan);
+  }
+
+  @override
+  String toString() => pesan;
+}
+
 /// Akun karyawan belum memverifikasi email, sehingga belum boleh
 /// menerima undangan (Rules mensyaratkan email terverifikasi).
 class EmailBelumDiverifikasi implements Exception {

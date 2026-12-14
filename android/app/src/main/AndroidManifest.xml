@@ -5,7 +5,7 @@
         android:maxSdkVersion="29" />
     <application
         android:requestLegacyExternalStorage="true"
-        android:label="Mustika Ayu Catering"
+        android:label="KelolaKatering"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

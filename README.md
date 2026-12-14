@@ -1,185 +1,225 @@
-# KelolaKatering
+# KelolaKatering — Aplikasi Pencatatan Pesanan Katering Multi-Role (Mobile & Web)
 
-Aplikasi pencatatan pesanan dan rekap pendapatan untuk usaha katering:
-mencatat pesanan, membuat nota, mencatat pembayaran, dan menyusun rekap
-pendapatan bulanan. Pesanan pelanggan tetap masuk lewat WhatsApp; pemilik
-(atau karyawannya) memasukkan pesanan itu ke aplikasi. Satu aplikasi dapat
-dipakai banyak usaha katering, dan data setiap usaha terpisah.
+Aplikasi pencatatan pesanan, nota, pembayaran, dan rekap pendapatan untuk usaha katering, lintas platform (**Mobile & Web**) dari satu basis kode **Flutter** dengan backend **Firebase Spark** (Authentication, Cloud Firestore, dan Firebase Hosting). Proyek individu mata kuliah **Mobile and Web Application Development** (Program Studi Sistem Informasi, UNISBANK).
 
-**Versi web:** https://mustika-ayu-catering.web.app
-
-## Identitas
+- **Demo Web Publik (Firebase Hosting):** https://mustika-ayu-catering.web.app
+- **Repository GitHub:** https://github.com/putriaariibah-bit/sistem-admin-mustika-ayu
+- **Status Verifikasi:** Flutter `3.47.7` (Dart `3.13.5`), `firebase_core` `5.1.0`, `firebase_auth` `7.0.1`, `cloud_firestore` `7.1.0` — `flutter test` lulus (unit + widget test) dan `flutter build web --release` berhasil dideploy ke Firebase Hosting.
 
 | | |
 |---|---|
 | Nama | Putria Tri Ariibah |
 | NIM | 23.01.55.0011 |
-| Program studi | Sistem Informasi |
-| Fakultas | Teknologi Informasi dan Industri |
-| Universitas | Universitas Stikubank (Unisbank) Semarang |
+| Program Studi | Sistem Informasi, Fakultas Teknologi Informasi dan Industri |
+| Universitas | Universitas Stikubank (UNISBANK) Semarang |
 
-## Fitur
+---
 
-- **Akun**: masuk dengan email dan kata sandi atau dengan Google, Buat Akun
-  (dengan email verifikasi), Lupa kata sandi, dan Atur kata sandi untuk akun
-  Google.
-- **Profil usaha**: nama, alamat, nomor WhatsApp, dan logo (boleh kosong,
-  diganti huruf depan nama usaha) yang dipakai di kepala nota dan Dashboard.
-- **Pelanggan**: menambah, mengubah nama, dan mencari pelanggan.
-- **Pesanan**: pesanan sekaligus maupun langganan harian, dengan rincian menu
-  (tanggal kirim, nama menu, jumlah porsi, harga per porsi) dan ongkos kirim.
-  Subtotal dan total dihitung otomatis.
-- **Ubah dan hapus pesanan**: setiap perubahan tercatat di riwayat perubahan;
-  hapus selalu lewat dialog konfirmasi.
-- **Pembayaran**: mencatat pembayaran; status Belum bayar, DP, atau Lunas dan
-  sisa tagihan ditentukan aplikasi.
-- **Nota**: disusun dari data pesanan, disimpan sebagai gambar PNG, dan
-  dibagikan lewat menu berbagi (mis. ke WhatsApp pelanggan).
-- **Daftar pesanan**: cari menurut nama pelanggan atau menu, saringan dikirim
-  hari ini dan status pembayaran.
-- **Rekap bulanan**: jumlah pesanan, total pendapatan, jumlah pesanan per
-  status, dan sisa tagihan.
-- **Dashboard**: kiriman hari ini, ringkasan pembayaran bulan berjalan, dan
-  pesanan terbaru.
-- **Multi role**: Pemilik, Karyawan, dan Super Admin.
+## 1. Masalah & Solusi
 
-### Aturan perhitungan
+Banyak usaha katering kecil menerima pesanan lewat WhatsApp lalu mencatatnya di nota kertas tulisan tangan. Akibatnya total tagihan bisa salah hitung, perubahan pesanan hanya berupa coretan, status pembayaran (belum bayar, DP, lunas) sering tidak tertulis, dan pendapatan bulanan baru diketahui setelah nota dijumlahkan manual. **KelolaKatering** memindahkan pencatatan itu ke aplikasi: total dihitung otomatis, setiap perubahan tercatat, status pembayaran wajib ada, nota dibuat dari data pesanan, dan rekap bulanan tersedia kapan saja. Satu aplikasi dapat dipakai banyak usaha katering dengan data yang terpisah, dengan tiga peran:
 
-- Subtotal menu = jumlah porsi × harga per porsi; total menu = jumlah subtotal.
-- Total tagihan = total menu + total ongkos kirim.
-- Status pembayaran: belum ada pembayaran = Belum bayar; dibayar kurang dari
-  tagihan = DP; dibayar sama dengan tagihan = Lunas.
-- Pendapatan bulanan = jumlah total menu pesanan yang tanggal notanya jatuh
-  pada bulan itu. Ongkos kirim dicatat di nota, tetapi tidak dihitung sebagai
-  pendapatan.
+| Peran (`akun.peran` / `admin`) | Antarmuka | Fitur Utama |
+|---|---|---|
+| **Pemilik** (`pemilik`) | `HomeShell` (3 tab) + Profil Usaha | **Dashboard** (ringkasan belum diterima bulan ini, jumlah Belum bayar/DP/Lunas, kiriman hari ini, pesanan terbaru), **Daftar Pesanan** (cari, saringan pil status & dikirim hari ini, tombol Catat Bayar/Lihat Nota/Detail), **Rekap Bulanan** (total pendapatan tanpa ongkir, jumlah per status, sisa tagihan), **Form Pesanan** dua mode (tambah & ubah, total otomatis), **Detail** (pembayaran, riwayat perubahan, hapus dengan konfirmasi), **Nota** (simpan PNG & bagikan), **Profil Usaha** (nama, alamat, WA, logo) dan **Kelola Karyawan** (undang lewat email, keluarkan). |
+| **Karyawan** (`karyawan`) | `HomeShell` (2 tab) | Diundang pemilik lewat email. **Dashboard**, **Daftar Pesanan**, **Form Pesanan**, **Detail**, **Catat Pembayaran**, dan **Nota**. Tidak dapat menghapus pesanan, membuka Rekap, mengubah Profil Usaha, atau mengelola karyawan. |
+| **Super Admin** (dokumen `admin/{uid}`) | **Panel Super Admin** | Melihat semua usaha yang terdaftar (jumlah usaha & yang aktif) dan menonaktifkan/mengaktifkan usaha dengan konfirmasi. Usaha nonaktif tidak dapat dibuka pemilik maupun karyawannya. |
 
-## Multi role
+---
 
-| Peran | Hak akses |
-|---|---|
-| Pemilik | Pembuat usaha. Semua fitur, termasuk menghapus pesanan, Rekap, Profil Usaha, dan Kelola Karyawan. |
-| Karyawan | Diundang pemilik lewat email (Profil Usaha > Kelola Karyawan), lalu masuk dengan email itu dan menerima undangan. Boleh mencatat dan mengubah pesanan, membuat nota, dan mencatat pembayaran; tidak boleh menghapus pesanan, membuka Rekap, atau mengubah profil. |
-| Super Admin | Pengelola aplikasi. Melihat semua usaha di Panel Super Admin dan dapat menonaktifkannya. Ditetapkan dengan membuat dokumen `admin/{uid}` (boleh kosong) di Firebase Console. |
+## 2. Arsitektur, Skema Data, & Keamanan
 
-Pembatasan ditulis dua kali: di tampilan (tombol dan menu disembunyikan)
-dan di `firestore.rules` (permintaan yang melanggar ditolak dengan
-`permission-denied`).
+### Tech Stack (Paket Gratis Firebase Spark)
+- **Frontend:** Flutter `3.47.7` (Material 3, responsif mobile & web: `NavigationBar` ↔ sidebar pada breakpoint `600 px`, `IndexedStack`, kepala halaman biru bergradasi).
+- **Autentikasi:** Firebase Authentication (Email/Password dengan email verifikasi, Lupa kata sandi, dan Google Sign-In).
+- **Database:** Cloud Firestore (region `asia-southeast2`), data dibaca *real-time* dengan `snapshots()`.
+- **Hosting:** Firebase Hosting (`firebase.json` mengarah ke `build/web` dengan *SPA rewrite* ke `/index.html`). Di Android, versi web dirender dengan CPU (`web/flutter_bootstrap.js`) agar huruf tidak hilang pada GPU tertentu.
+- **Paket lain:** `gal` (simpan nota ke Galeri), `share_plus` (menu berbagi), `image_picker` (logo usaha).
 
-## Teknologi
+### Koleksi Cloud Firestore
+1. **`usaha/{usahaId}`** — profil usaha (`nama`, `alamat`, `whatsapp`, `logo` base64, `aktif`, `diperbarui`). `usahaId` = UID pemilik.
+2. **`usaha/{usahaId}/pelanggan/{id}`** — pelanggan (`nama`).
+3. **`usaha/{usahaId}/pesanan/{id}`** — transaksi pesanan (`pelangganId`, `namaPelanggan`, `tanggalNota`, `jenisPesanan`, array `rincian` [tanggal kirim, nama menu, porsi, harga], `ongkosKirim`, `pembayaran`, total & `statusPembayaran`, `dibuatPada`, `diubahPada`).
+4. **`usaha/{usahaId}/pesanan/{id}/riwayat/{id}`** — riwayat perubahan (`waktu`, `bagian`, `nilaiLama`, `nilaiBaru`).
+5. **`usaha/{usahaId}/anggota/{uid}`** — karyawan yang sudah bergabung (`email`, `peran`, `bergabung`).
+6. **`akun/{uid}`** — usaha yang diikuti akun (`usahaId`) dan perannya (`pemilik` / `karyawan`).
+7. **`undangan/{email}`** — undangan karyawan yang belum diterima (`usahaId`, `namaUsaha`, `peran`).
+8. **`admin/{uid}`** — penanda Super Admin (hanya dibuat manual di Console).
 
-- Flutter 3.47.7 dan Dart 3.13.5
-- Firebase: `firebase_core` 5.1.0, `firebase_auth` 7.0.1, `cloud_firestore`
-  7.1.0 (Firestore region asia-southeast2), Firebase Hosting untuk versi web
-- `gal` (simpan nota ke Galeri), `share_plus` (menu berbagi), dan
-  `image_picker` (memilih logo usaha)
-- Font Inter (aset lokal, lisensi SIL OFL); warna utama biru `#1F3A5F`
+Rekap bulanan tidak disimpan; aplikasi menghitungnya dari dokumen pesanan menurut tanggal nota.
 
-## Struktur data Cloud Firestore
+### Keamanan Multi-Role (RBAC 3 Lapis)
+1. **UI (`GerbangAkun` → `GerbangProfil` → `HomeShell`):** menentukan peran saat masuk (akun lama, undangan, atau pemilik baru), menyembunyikan tab Rekap, tombol Hapus Pesanan, dan Profil Usaha untuk karyawan, serta menampilkan "Usaha ini dinonaktifkan" bila usaha dinonaktifkan.
+2. **Layanan (`Repositori`):** `RepositoriFirestore` dan `RepositoriMemori` memeriksa peran sebelum menulis (`OperasiDitolak` bila karyawan menghapus pesanan atau mengelola karyawan, atau bukan Super Admin mengubah status usaha).
+3. **Server (`firestore.rules`):** setiap akun hanya dapat membaca/menulis usaha miliknya atau usaha tempat ia terdaftar sebagai karyawan; hanya pemilik yang boleh menghapus pesanan; karyawan bergabung hanya lewat undangan untuk email terverifikasinya; field `aktif` hanya dapat diubah Super Admin; dan mencegah ***privilege escalation*** (akun tidak dapat menjadikan dirinya pemilik usaha lain atau Super Admin).
 
-Setiap akun punya dokumen usahanya sendiri, dan semua data akun itu berada
-di bawahnya:
+---
 
-| Lokasi | Isi |
-|---|---|
-| `usaha/{uid}` | Profil usaha: `nama`, `alamat`, `whatsapp`, dan `logo` (gambar base64, boleh kosong). |
-| `usaha/{uid}/pelanggan` | Satu dokumen per pelanggan, berisi field `nama`. |
-| `usaha/{uid}/pesanan` | Satu dokumen per pesanan: rujukan dan salinan nama pelanggan, tanggal nota, jenis pesanan, array `rincian`, `ongkosKirim`, dan `pembayaran`, total dan status yang dihitung dari isinya, serta `dibuatPada` dan `diubahPada`. |
-| `usaha/{uid}/pesanan/{id}/riwayat` | Riwayat perubahan pesanan: waktu, bagian, nilai lama, dan nilai baru. |
-| `usaha/{uid}/anggota/{uidKaryawan}` | Karyawan yang sudah bergabung: `email` dan `peran`. |
-| `akun/{uid}` | Usaha yang diikuti akun (`usahaId`) dan perannya (`pemilik` atau `karyawan`). |
-| `undangan/{email}` | Undangan karyawan yang belum diterima: `usahaId` dan `namaUsaha`. |
-| `admin/{uid}` | Penanda Super Admin, dibuat manual di Console. |
+## 3. Cara Menjalankan Lokal
 
-Rekap bulanan tidak disimpan sebagai collection; aplikasi menghitungnya dari
-dokumen pesanan menurut tanggal nota. Security Rules (`firestore.rules`)
-hanya mengizinkan akun membaca dan menulis dokumen `usaha/{uid}` miliknya
-sendiri beserta isinya.
+### Prasyarat
+- Flutter SDK (`>= 3.47`, Dart `^3.13`)
+- Browser Google Chrome (untuk uji web lokal)
+- Node.js + Firebase CLI (`npm install -g firebase-tools`) untuk deploy
 
-## Struktur folder
+### Langkah Menjalankan
+1. Unduh dependensi:
+   ```bash
+   flutter pub get
+   ```
+2. Hubungkan konfigurasi proyek Firebase Anda pada `lib/firebase_options.dart`, aktifkan **Authentication → Email/Password** dan **Google**, buat database **Cloud Firestore `(default)`**, lalu *publish* aturan dari `firestore.rules`.
+3. Jalankan aplikasi:
+   ```bash
+   flutter run -d chrome                        # di Chrome
+   flutter run -d web-server --web-port 8080    # buka http://localhost:8080
+   flutter run                                  # ponsel Android yang terhubung
+   ```
+4. Jalankan pemeriksaan kualitas kode dan seluruh pengujian otomatis:
+   ```bash
+   flutter analyze
+   flutter test
+   ```
 
-```
-lib/
-  data/      Repositori (antarmuka), RepositoriFirestore, RepositoriMemori
-             (untuk pengujian), berkas nota (simpan dan bagikan)
-  models/    Pelanggan, Pesanan, RincianMenu, OngkosKirim, Pembayaran,
-             RiwayatPerubahan, Nota, ProfilUsaha, Akun (peran), dan
-             AturanPesanan (validasi dan rekap)
-  screens/   Masuk, Buat Akun, Dashboard, Daftar Pesanan, Form Pesanan,
-             Pilih Pelanggan, Detail Pesanan, Nota, Rekap Bulanan, Profil
-             Usaha, Kelola Karyawan, Panel Super Admin
-  widgets/   Komponen tampilan bersama (kepala biru, kartu, badge status,
-             kotak ikon, logo)
-  utils/     Tema, format Rupiah dan tanggal, validasi masuk dan profil
-test/        Uji unit dan uji widget
-docs/        Catatan desain dan rencana pengembangan
-```
+---
 
-## Menjalankan aplikasi
+## 4. Panduan Penggunaan & Aktivasi Akun Super Admin
+
+### A. Alur Pemilik
+1. Buka https://mustika-ayu-catering.web.app → **Buat Akun** (email valid + kata sandi minimal 6 karakter, lalu verifikasi email) atau **Masuk dengan Google**.
+2. Akun baru otomatis menjadi **pemilik** usahanya sendiri dan diminta mengisi **Profil Usaha** (nama wajib; alamat, WA, dan logo boleh kosong).
+3. Tekan **Tambah Pesanan** → pilih/tambah pelanggan, isi tanggal nota, jenis pesanan, rincian menu, ongkos kirim, dan pembayaran → **Simpan**. Total dan status pembayaran dihitung otomatis.
+4. Di **Daftar Pesanan**, cari atau saring pesanan, lalu gunakan **Catat Bayar**, **Lihat Nota** (simpan/bagikan nota ke WhatsApp), atau **Detail** (ubah, riwayat perubahan, hapus dengan konfirmasi).
+5. Buka **Rekap** untuk pendapatan per bulan.
+
+### B. Mengundang Karyawan
+1. Pemilik membuka **Profil Usaha → Kelola Karyawan**, mengisi email karyawan, lalu menekan **Undang**. Aplikasi tidak mengirim email; beri tahu karyawan lewat WhatsApp.
+2. Karyawan membuka aplikasi, masuk dengan email yang diundang (Google, atau Buat Akun lalu verifikasi email), lalu menekan **Terima** pada layar undangan.
+3. Karyawan langsung masuk ke data usaha pemilik tanpa menu Rekap dan tombol Hapus Pesanan. Pemilik dapat mengeluarkan karyawan dari halaman yang sama.
+
+### C. Mengaktifkan Akun Super Admin
+Demi mencegah *privilege escalation*, peran Super Admin tidak bisa didapat lewat aplikasi. Untuk menjadikan satu akun sebagai Super Admin:
+1. Buka **Firebase Console → Authentication → Users**, salin **User UID** akun tersebut.
+2. Buka **Cloud Firestore → + Start collection** → Collection ID `admin` → Document ID = UID tadi → tambahkan satu field, misalnya `nama` (string) → **Save**.
+3. *Refresh* aplikasi; tombol **Panel Super Admin** muncul di **Profil Usaha**.
+
+### D. Alur Super Admin
+1. Buka **Profil Usaha → Panel Super Admin** untuk melihat semua usaha terdaftar.
+2. Geser sakelar sebuah usaha ke nonaktif → konfirmasi **Nonaktifkan**. Usaha milik Super Admin sendiri tidak dapat dinonaktifkan.
+
+---
+
+## 5. Build & Deploy ke Firebase Hosting
 
 ```bash
-flutter pub get
-flutter run                                   # ponsel Android yang terhubung
-flutter run -d chrome                         # pratinjau di browser
-flutter run -d web-server --web-port 8080     # pratinjau di http://localhost:8080
-```
-
-Aplikasi memakai konfigurasi Firebase di `lib/firebase_options.dart`. Akun
-dapat dibuat dari halaman Masuk (Buat Akun atau Masuk dengan Google).
-
-Mengunggah versi web ke Firebase Hosting:
-
-```bash
-flutter build web
-firebase deploy --only hosting
-```
-
-Security Rules ada di `firestore.rules`; salin isinya ke Firebase Console
-(Firestore Database > Rules) lalu Publish.
-
-## Pengujian
-
-```bash
+# 1. Pastikan kualitas kode & seluruh test lulus
 flutter analyze
 flutter test
+
+# 2. Pasang Firebase CLI (sekali saja) & login (--reauth jika token kedaluwarsa / 401)
+npm install -g firebase-tools
+firebase login --reauth
+firebase projects:list
+
+# 3. Hubungkan proyek (.firebaserc) — salin .firebaserc.example atau gunakan:
+firebase use --add
+
+# 4. Bangun versi produksi web & publikasikan Hosting + Security Rules
+flutter build web --release
+firebase deploy --only hosting,firestore:rules
 ```
 
-Uji otomatis berjalan tanpa Firebase karena memakai `RepositoriMemori`:
+Setelah deploy selesai, buka `https://<project-id>.web.app` di jendela **Incognito**, uji login tiap peran, dan tekan **F5 (refresh)** untuk memastikan *SPA rewrite* berjalan tanpa 404.
 
-| File uji | Yang diuji |
-|---|---|
-| `test/masuk_screen_test.dart`, `test/buat_akun_test.dart` | Masuk, Buat Akun, Lupa kata sandi, Masuk dengan Google |
-| `test/form_pesanan_test.dart`, `test/aturan_pesanan_test.dart` | Validasi isian, perhitungan total, status pembayaran, riwayat perubahan, saringan |
-| `test/nota_test.dart` | Isi nota, simpan dan bagikan nota |
-| `test/profil_usaha_test.dart` | Profil usaha, logo, Atur kata sandi |
-| `test/multi_role_test.dart` | Peran pemilik dan karyawan, undangan, Super Admin |
+---
 
-File uji lainnya memeriksa tampilan, misalnya teks panjang dan layar ponsel
-sempit tidak meluber.
+## 6. Struktur Proyek
 
-### Pemetaan CRUD
+```text
+kelolakatering/
+├── firebase.json                     # Konfigurasi Hosting (build/web + SPA rewrite) & Rules
+├── firestore.rules                   # Aturan keamanan Cloud Firestore berbasis RBAC
+├── .firebaserc.example               # Templat alias project ID Firebase
+├── web/flutter_bootstrap.js          # Render CPU di Android agar huruf tidak hilang
+├── lib/
+│   ├── main.dart                     # Inisialisasi Firebase, tema M3, HomeShell (navigasi)
+│   ├── firebase_options.dart         # Konfigurasi koneksi proyek Firebase
+│   ├── data/
+│   │   ├── repositori.dart           # Kontrak Repositori (akun, profil, pelanggan, pesanan)
+│   │   ├── repositori_firestore.dart # Implementasi Cloud Firestore + pemeriksaan peran
+│   │   ├── repositori_memori.dart    # Implementasi memori untuk pengujian
+│   │   └── berkas_nota.dart          # Gambar nota PNG, simpan ke Galeri & bagikan
+│   ├── models/
+│   │   ├── akun.dart                 # Peran, Akun, Anggota, Undangan, RingkasanUsaha
+│   │   ├── profil_usaha.dart         # Profil usaha (nama, alamat, WA, logo, aktif)
+│   │   ├── pesanan.dart              # Pesanan, jenis & status pembayaran
+│   │   ├── rincian_menu.dart, ongkos_kirim.dart, pembayaran.dart, pelanggan.dart
+│   │   ├── riwayat_perubahan.dart    # Catatan perubahan pesanan
+│   │   ├── nota.dart                 # Isi nota yang disusun dari pesanan
+│   │   └── aturan_pesanan.dart       # Validasi, perhitungan total, riwayat, rekap bulanan
+│   ├── utils/                        # Tema, format Rupiah & tanggal, validasi masuk & profil
+│   ├── widgets/                      # Kepala biru, kartu pesanan, nota, badge status, logo
+│   └── screens/
+│       ├── cek_status_login.dart     # authStateChanges → Masuk / GerbangAkun / GerbangProfil
+│       ├── masuk_screen.dart         # Masuk, Lupa kata sandi, Masuk dengan Google
+│       ├── buat_akun_screen.dart     # Buat Akun + email verifikasi
+│       ├── dashboard_screen.dart     # Dashboard
+│       ├── daftar_pesanan_screen.dart# Daftar Pesanan (cari, saringan, aksi cepat)
+│       ├── form_pesanan_screen.dart  # Form dua mode (Tambah & Ubah)
+│       ├── detail_pesanan_screen.dart# Detail, pembayaran, riwayat, hapus
+│       ├── nota_screen.dart          # Nota (simpan & bagikan)
+│       ├── rekap_screen.dart         # Rekap Bulanan (khusus pemilik)
+│       ├── profil_usaha_screen.dart  # Profil Usaha, Atur kata sandi, Pengaturan
+│       ├── karyawan_screen.dart      # Kelola Karyawan (khusus pemilik)
+│       └── admin_screen.dart         # Panel Super Admin
+└── test/                             # Pengujian otomatis (unit & widget test)
+    ├── aturan_pesanan_test.dart      # Validasi, total, status pembayaran, rekap
+    ├── masuk_screen_test.dart, buat_akun_test.dart
+    ├── form_pesanan_test.dart, detail_pesanan_test.dart, nota_test.dart
+    ├── profil_usaha_test.dart
+    ├── multi_role_test.dart          # Pemilik, karyawan, undangan, Super Admin, RBAC layanan
+    └── ... (uji tampilan & tata letak)
+```
 
-| Operasi | Di aplikasi | Di Firestore |
-|---|---|---|
-| Create | Tambah Pesanan, tambah pelanggan, isi Profil Usaha | `add()` pada `pesanan`/`pelanggan`; `set(merge)` pada profil |
-| Read | Dashboard, Daftar Pesanan (cari dan saringan), Detail, Rekap, Nota | `snapshots()` (diperbarui langsung) |
-| Update | Ubah Pesanan (formulir yang sama dalam mode ubah), Catat Pembayaran, ubah nama pelanggan, ubah Profil Usaha | `update()`, sehingga `dibuatPada` tetap; setiap perubahan pesanan dicatat di `riwayat` |
-| Delete | Hapus Pesanan lewat dialog konfirmasi | `delete()` pada pesanan beserta seluruh `riwayat`-nya (satu batch) |
+---
 
-### Tabel uji CRUD
+## 7. Pengujian & Pemecahan Masalah Singkat
 
-Kolom hasil yang diharapkan diisi sebelum pengujian; kolom hasil nyata diisi
-setelah mencoba langsung di Chrome (versi web
-atau `localhost`) dan melihat dokumennya di Firebase Console.
+### Tabel Uji CRUD & Multi-Role
 
 | No | Kasus uji | Hasil yang diharapkan | Hasil nyata |
 |---|---|---|---|
-| 1 | Tambah pesanan dengan data valid | Muncul pesan "Pesanan baru berhasil disimpan"; pesanan tampil di Daftar Pesanan dan dokumen baru ada di `usaha/{uid}/pesanan` dengan `dibuatPada` terisi | |
+| 1 | Tambah pesanan dengan data valid | Muncul "Pesanan baru berhasil disimpan"; dokumen baru di `usaha/{uid}/pesanan` dengan `dibuatPada` terisi | |
 | 2 | Tambah pesanan tanpa rincian menu | Ditolak dengan pesan rincian menu wajib diisi; tidak ada dokumen baru | |
-| 3 | Ubah porsi atau harga pesanan yang sudah ada | Muncul pesan "Perubahan pesanan disimpan"; total ikut berubah, `dibuatPada` tetap, `diubahPada` berganti, dan perubahan tercatat di Riwayat perubahan | |
-| 4 | Catat pembayaran yang melebihi sisa tagihan | Ditolak dengan pesan nominal melebihi sisa tagihan; data pembayaran tidak berubah | |
-| 5 | Hapus pesanan lalu tekan Batal pada dialog | Dialog tertutup; pesanan dan dokumennya tetap ada | |
-| 6 | Hapus pesanan lalu tekan Hapus pada dialog | Muncul pesan "Pesanan dihapus"; pesanan hilang dari Daftar Pesanan, dokumen dan subkoleksi `riwayat`-nya hilang dari Firestore | |
-| 7 | Masuk dengan akun lain, lalu lihat Daftar Pesanan | Pesanan milik akun pertama tidak tampil; data tiap akun terpisah | |
-| 8 | Membaca dokumen `usaha/{uid}` milik akun lain (mis. lewat Rules Playground di Console) | Ditolak dengan `permission-denied` oleh Security Rules | |
-| 9 | Karyawan membuka Detail Pesanan | Tombol Hapus Pesanan tidak tampil; menu Rekap tidak ada | |
-| 10 | Super Admin menonaktifkan sebuah usaha | Pemilik dan karyawan usaha itu melihat pesan "Usaha ini dinonaktifkan" | |
+| 3 | Ubah porsi atau harga pesanan | Muncul "Perubahan pesanan disimpan"; total berubah, `dibuatPada` tetap, perubahan tercatat di riwayat | |
+| 4 | Catat pembayaran melebihi sisa tagihan | Ditolak dengan pesan nominal melebihi sisa tagihan | |
+| 5 | Hapus pesanan lalu tekan Batal | Dialog tertutup; pesanan tetap ada | |
+| 6 | Hapus pesanan lalu tekan Hapus | Muncul "Pesanan dihapus"; dokumen dan `riwayat`-nya hilang dari Firestore | |
+| 7 | Masuk dengan akun lain | Pesanan milik usaha lain tidak tampil | |
+| 8 | Karyawan membuka Detail Pesanan | Tombol Hapus Pesanan dan menu Rekap tidak ada | |
+| 9 | Karyawan memaksa hapus pesanan (lewat API) | Ditolak `permission-denied` oleh Security Rules | |
+| 10 | Super Admin menonaktifkan usaha | Pemilik dan karyawannya melihat "Usaha ini dinonaktifkan" | |
+
+### Pemecahan Masalah
+
+| Gejala | Solusi Cepat |
+|---|---|
+| `401 Unauthenticated` saat `firebase projects:list` | Jalankan `firebase login --reauth`. |
+| "Akun tidak dapat dimuat" / `permission-denied` setelah masuk | Publish ulang `firestore.rules` (`firebase deploy --only firestore:rules`). |
+| `operation-not-allowed` saat Buat Akun / Masuk dengan Google | Aktifkan **Authentication → Sign-in method → Email/Password** dan **Google**. |
+| Jendela Google tidak muncul | Izinkan pop-up untuk alamat aplikasi di browser. |
+| Karyawan tidak bisa menerima undangan | Verifikasi email dulu (cek folder Spam), lalu tekan **Terima** lagi. |
+| Panel Super Admin tidak muncul | Pastikan dokumen `admin/{uid}` ada dan ID-nya sama dengan User UID, lalu *refresh*. |
+| Tampilan lama setelah deploy | Muat ulang penuh dengan **Ctrl+Shift+R**. |
+| Halaman `404` saat *refresh* di `*.web.app` | Pastikan `firebase.json` memiliki `"rewrites": [{"source": "**", "destination": "/index.html"}]`. |
+
+---
+
+## 8. Tangkapan Layar
+
+Tangkapan layar disimpan di folder `docs/screenshots/`.
+
+---
+
+## Lisensi & Kredit
+
+Disusun oleh **Putria Tri Ariibah (23.01.55.0011)** sebagai proyek individu mata kuliah **Mobile and Web Application Development**, Program Studi Sistem Informasi, Universitas Stikubank (UNISBANK) Semarang. Struktur dokumentasi mengikuti repository acuan [iggbudi/orderruangan](https://github.com/iggbudi/orderruangan).

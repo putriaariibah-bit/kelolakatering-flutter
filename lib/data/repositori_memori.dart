@@ -85,6 +85,10 @@ class RepositoriMemori implements Repositori {
 
   @override
   Future<void> undangKaryawan(String email, String namaUsaha) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
     final e = Undangan.rapikanEmail(email);
     undangan[e] = Undangan(email: e, usahaId: uid, namaUsaha: namaUsaha);
     _kabari();
@@ -92,12 +96,20 @@ class RepositoriMemori implements Repositori {
 
   @override
   Future<void> batalkanUndangan(String email) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
     undangan.remove(Undangan.rapikanEmail(email));
     _kabari();
   }
 
   @override
   Future<void> keluarkanAnggota(String uid) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehKelolaKaryawan,
+      'Hanya pemilik yang boleh mengelola karyawan.',
+    );
     anggota.remove(uid);
     _kabari();
   }
@@ -108,6 +120,10 @@ class RepositoriMemori implements Repositori {
 
   @override
   Future<void> aturAktifUsaha(String usahaId, bool aktif) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.superAdmin,
+      'Hanya Super Admin yang boleh mengubah status usaha.',
+    );
     final u = semuaUsaha[usahaId];
     if (u == null) return;
     semuaUsaha[usahaId] = RingkasanUsaha(
@@ -197,6 +213,10 @@ class RepositoriMemori implements Repositori {
 
   @override
   Future<void> hapusPesanan(String id) async {
+    OperasiDitolak.pastikan(
+      Akun.aktif.value.bolehHapusPesanan,
+      'Hanya pemilik yang boleh menghapus pesanan.',
+    );
     _pesanan.removeWhere((p) => p.id == id);
     _riwayat.remove(id);
     _kabari();

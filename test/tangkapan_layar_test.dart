@@ -251,7 +251,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _simpan('10-profil-usaha-ponsel');
+      await _simpan('10-profil-usaha');
       debugDisableShadows = true;
     });
 
@@ -270,7 +270,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await _simpan('11-kelola-karyawan-ponsel');
+      await _simpan('11-kelola-karyawan');
       debugDisableShadows = true;
     });
   });

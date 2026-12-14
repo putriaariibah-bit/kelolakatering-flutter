@@ -226,15 +226,15 @@ flutter test --run-skipped test/tangkapan_layar_test.dart
 
 <table>
   <tr>
-    <td align="center" width="25%"><b>Masuk</b><br><img src="docs/screenshots/01-masuk-ponsel.png" alt="Masuk" width="200"></td>
-    <td align="center" width="25%"><b>Dashboard Pemilik</b><br><img src="docs/screenshots/02-dashboard-ponsel.png" alt="Dashboard Pemilik" width="200"></td>
-    <td align="center" width="25%"><b>Daftar Pesanan</b><br><img src="docs/screenshots/03-daftar-pesanan-ponsel.png" alt="Daftar Pesanan" width="200"></td>
-    <td align="center" width="25%"><b>Nota</b><br><img src="docs/screenshots/04-nota-ponsel.png" alt="Nota" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Masuk</b><br><img src="docs/screenshots/01-masuk-ponsel.png" alt="Masuk" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Dashboard</b><br><img src="docs/screenshots/02-dashboard-ponsel.png" alt="Dashboard Pemilik" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Daftar Pesanan</b><br><img src="docs/screenshots/03-daftar-pesanan-ponsel.png" alt="Daftar Pesanan" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Nota</b><br><img src="docs/screenshots/04-nota-ponsel.png" alt="Nota" width="200"></td>
   </tr>
   <tr>
-    <td align="center" width="25%"><b>Profil Usaha (Pemilik)</b><br><img src="docs/screenshots/10-profil-usaha-ponsel.png" alt="Profil Usaha (Pemilik)" width="200"></td>
-    <td align="center" width="25%"><b>Kelola Karyawan (Pemilik)</b><br><img src="docs/screenshots/11-kelola-karyawan-ponsel.png" alt="Kelola Karyawan (Pemilik)" width="200"></td>
-    <td align="center" width="25%"><b>Panel Super Admin</b><br><img src="docs/screenshots/08-panel-super-admin.png" alt="Panel Super Admin" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Profil Usaha</b><br><img src="docs/screenshots/10-profil-usaha.png" alt="Profil Usaha (Pemilik)" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Kelola Karyawan</b><br><img src="docs/screenshots/11-kelola-karyawan.png" alt="Kelola Karyawan (Pemilik)" width="200"></td>
+    <td align="center" valign="top" width="25%"><b>Super Admin</b><br><img src="docs/screenshots/08-panel-super-admin.png" alt="Panel Super Admin" width="200"></td>
     <td></td>
   </tr>
 </table>

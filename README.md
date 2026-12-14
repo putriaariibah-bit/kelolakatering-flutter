@@ -4,7 +4,7 @@ Aplikasi pencatatan pesanan, nota, pembayaran, dan rekap pendapatan untuk usaha 
 
 - **Demo Web Publik (Firebase Hosting):** https://mustika-ayu-catering.web.app
 - **Repository GitHub:** https://github.com/putriaariibah-bit/sistem-admin-mustika-ayu
-- **Status Verifikasi:** Flutter `3.47.7` (Dart `3.13.5`), `firebase_core` `5.1.0`, `firebase_auth` `7.0.1`, `cloud_firestore` `7.1.0` — `flutter test` lulus (unit + widget test) dan `flutter build web --release` berhasil dideploy ke Firebase Hosting.
+- **Status Verifikasi:** Flutter `3.47.7` (Dart `3.13.5`), `firebase_core` `5.1.0`, `firebase_auth` `7.0.1`, `cloud_firestore` `7.1.0` — `flutter test` lulus (82 unit + widget test) dan `flutter build web --release` berhasil dideploy ke Firebase Hosting.
 
 | | |
 |---|---|
@@ -216,7 +216,39 @@ kelolakatering/
 
 ## 8. Tangkapan Layar
 
-Tangkapan layar disimpan di folder `docs/screenshots/`.
+Semua gambar ada di folder `docs/screenshots/`. Gambar 1 sampai 8 dibuat dari aplikasi dengan **data contoh** (usaha "Dapur Contoh" dan pelanggan fiktif) lewat perintah:
+
+```bash
+flutter test --run-skipped test/tangkapan_layar_test.dart
+```
+
+### Tampilan Mobile (lebar 375 px)
+
+| Masuk | Dashboard Pemilik | Daftar Pesanan | Nota |
+|---|---|---|---|
+| ![Masuk](docs/screenshots/01-masuk-ponsel.png) | ![Dashboard ponsel](docs/screenshots/02-dashboard-ponsel.png) | ![Daftar Pesanan ponsel](docs/screenshots/03-daftar-pesanan-ponsel.png) | ![Nota](docs/screenshots/04-nota-ponsel.png) |
+
+### Tampilan Web Responsif (lebar 1280 px, menu samping)
+
+**Dashboard Pemilik**
+
+![Dashboard web](docs/screenshots/05-dashboard-web.png)
+
+**Rekap Bulanan (khusus Pemilik)**
+
+![Rekap web](docs/screenshots/06-rekap-web.png)
+
+**Akun Karyawan: tanpa menu Rekap dan Profil Usaha**
+
+![Karyawan web](docs/screenshots/07-karyawan-web.png)
+
+### Panel Super Admin
+
+<img src="docs/screenshots/08-panel-super-admin.png" alt="Panel Super Admin" width="300">
+
+### Hasil `flutter test`
+
+![flutter test lulus](docs/screenshots/09-flutter-test.png)
 
 ---
 

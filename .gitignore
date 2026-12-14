@@ -52,3 +52,7 @@ app.*.map.json
 
 # Alias project Firebase lokal (pakai .firebaserc.example sebagai templat)
 .firebaserc
+
+# Keluaran tes lokal
+hasil_tes.txt
+hasil_tangkap.txt

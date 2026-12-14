@@ -3,7 +3,7 @@
 Aplikasi pencatatan pesanan, nota, pembayaran, dan rekap pendapatan untuk usaha katering, lintas platform (**Mobile & Web**) dari satu basis kode **Flutter** dengan backend **Firebase Spark** (Authentication, Cloud Firestore, dan Firebase Hosting). Proyek individu mata kuliah **Mobile and Web Application Development** (Program Studi Sistem Informasi, UNISBANK).
 
 - **Demo Web Publik (Firebase Hosting):** https://mustika-ayu-catering.web.app
-- **Repository GitHub:** https://github.com/putriaariibah-bit/sistem-admin-mustika-ayu
+- **Repository GitHub:** https://github.com/putriaariibah-bit/kelolakatering-flutter
 - **Status Verifikasi:** Flutter `3.47.7` (Dart `3.13.5`), `firebase_core` `5.1.0`, `firebase_auth` `7.0.1`, `cloud_firestore` `7.1.0` — `flutter test` lulus (82 unit + widget test) dan `flutter build web --release` berhasil dideploy ke Firebase Hosting.
 
 | | |
@@ -224,13 +224,20 @@ flutter test --run-skipped test/tangkapan_layar_test.dart
 
 ### Tampilan Mobile (lebar 375 px)
 
-| Masuk | Dashboard Pemilik | Daftar Pesanan | Nota |
-|---|---|---|---|
-| ![Masuk](docs/screenshots/01-masuk-ponsel.png) | ![Dashboard ponsel](docs/screenshots/02-dashboard-ponsel.png) | ![Daftar Pesanan ponsel](docs/screenshots/03-daftar-pesanan-ponsel.png) | ![Nota](docs/screenshots/04-nota-ponsel.png) |
-
-| Profil Usaha (Pemilik) | Kelola Karyawan (Pemilik) | Panel Super Admin |
-|---|---|---|
-| ![Profil Usaha](docs/screenshots/10-profil-usaha-ponsel.png) | ![Kelola Karyawan](docs/screenshots/11-kelola-karyawan-ponsel.png) | ![Panel Super Admin](docs/screenshots/08-panel-super-admin.png) |
+<table>
+  <tr>
+    <td align="center" width="25%"><b>Masuk</b><br><img src="docs/screenshots/01-masuk-ponsel.png" alt="Masuk" width="200"></td>
+    <td align="center" width="25%"><b>Dashboard Pemilik</b><br><img src="docs/screenshots/02-dashboard-ponsel.png" alt="Dashboard Pemilik" width="200"></td>
+    <td align="center" width="25%"><b>Daftar Pesanan</b><br><img src="docs/screenshots/03-daftar-pesanan-ponsel.png" alt="Daftar Pesanan" width="200"></td>
+    <td align="center" width="25%"><b>Nota</b><br><img src="docs/screenshots/04-nota-ponsel.png" alt="Nota" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><b>Profil Usaha (Pemilik)</b><br><img src="docs/screenshots/10-profil-usaha-ponsel.png" alt="Profil Usaha (Pemilik)" width="200"></td>
+    <td align="center" width="25%"><b>Kelola Karyawan (Pemilik)</b><br><img src="docs/screenshots/11-kelola-karyawan-ponsel.png" alt="Kelola Karyawan (Pemilik)" width="200"></td>
+    <td align="center" width="25%"><b>Panel Super Admin</b><br><img src="docs/screenshots/08-panel-super-admin.png" alt="Panel Super Admin" width="200"></td>
+    <td></td>
+  </tr>
+</table>
 
 ### Tampilan Web Responsif (lebar 1280 px, menu samping)
 

@@ -241,7 +241,7 @@ void main() {
       await _siapkanData();
       Akun.aktif.value =
           const Akun(usahaId: 'uid-uji', peran: Peran.pemilik, superAdmin: true);
-      _aturLayar(tester, const Size(375, 1100));
+      _aturLayar(tester, _ponsel);
       await tester.pumpWidget(
         const KelolaKateringApp(
           halamanAwal: ProfilUsahaScreen(

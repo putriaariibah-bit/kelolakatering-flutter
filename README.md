@@ -216,7 +216,7 @@ kelolakatering/
 
 ## 8. Tangkapan Layar
 
-Semua gambar ada di folder `docs/screenshots/`. Gambar 1 sampai 8 dibuat dari aplikasi dengan **data contoh** (usaha "Dapur Contoh" dan pelanggan fiktif) lewat perintah:
+Semua gambar ada di folder `docs/screenshots/`. Gambar 1 sampai 8, 10, dan 11 dibuat dari aplikasi dengan **data contoh** (usaha "Dapur Contoh" dan pelanggan fiktif) lewat perintah:
 
 ```bash
 flutter test --run-skipped test/tangkapan_layar_test.dart
@@ -227,6 +227,10 @@ flutter test --run-skipped test/tangkapan_layar_test.dart
 | Masuk | Dashboard Pemilik | Daftar Pesanan | Nota |
 |---|---|---|---|
 | ![Masuk](docs/screenshots/01-masuk-ponsel.png) | ![Dashboard ponsel](docs/screenshots/02-dashboard-ponsel.png) | ![Daftar Pesanan ponsel](docs/screenshots/03-daftar-pesanan-ponsel.png) | ![Nota](docs/screenshots/04-nota-ponsel.png) |
+
+| Profil Usaha (Pemilik) | Kelola Karyawan (Pemilik) | Panel Super Admin |
+|---|---|---|
+| ![Profil Usaha](docs/screenshots/10-profil-usaha-ponsel.png) | ![Kelola Karyawan](docs/screenshots/11-kelola-karyawan-ponsel.png) | ![Panel Super Admin](docs/screenshots/08-panel-super-admin.png) |
 
 ### Tampilan Web Responsif (lebar 1280 px, menu samping)
 
@@ -241,10 +245,6 @@ flutter test --run-skipped test/tangkapan_layar_test.dart
 **Akun Karyawan: tanpa menu Rekap dan Profil Usaha**
 
 ![Karyawan web](docs/screenshots/07-karyawan-web.png)
-
-### Panel Super Admin
-
-<img src="docs/screenshots/08-panel-super-admin.png" alt="Panel Super Admin" width="300">
 
 ### Hasil `flutter test`
 

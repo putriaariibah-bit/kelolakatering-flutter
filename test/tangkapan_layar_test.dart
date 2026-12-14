@@ -20,8 +20,10 @@ import 'package:kelola_katering/models/pesanan.dart';
 import 'package:kelola_katering/models/profil_usaha.dart';
 import 'package:kelola_katering/models/rincian_menu.dart';
 import 'package:kelola_katering/screens/admin_screen.dart';
+import 'package:kelola_katering/screens/karyawan_screen.dart';
 import 'package:kelola_katering/screens/masuk_screen.dart';
 import 'package:kelola_katering/screens/nota_screen.dart';
+import 'package:kelola_katering/screens/profil_usaha_screen.dart';
 import 'package:kelola_katering/widgets/sidebar_menu.dart';
 
 const _ponsel = Size(375, 812);
@@ -233,6 +235,42 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _simpan('08-panel-super-admin');
+      debugDisableShadows = true;
+    });
+    testWidgets('Profil Usaha (ponsel)', (tester) async {
+      await _siapkanData();
+      Akun.aktif.value =
+          const Akun(usahaId: 'uid-uji', peran: Peran.pemilik, superAdmin: true);
+      _aturLayar(tester, const Size(375, 1100));
+      await tester.pumpWidget(
+        const KelolaKateringApp(
+          halamanAwal: ProfilUsahaScreen(
+            awal: _profilContoh,
+            punyaKataSandi: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _simpan('10-profil-usaha-ponsel');
+      debugDisableShadows = true;
+    });
+
+    testWidgets('Kelola Karyawan (ponsel)', (tester) async {
+      final repo = await _siapkanData();
+      Akun.aktif.value = const Akun(usahaId: 'uid-uji', peran: Peran.pemilik);
+      repo.anggota['k1'] = const Anggota(
+          uid: 'k1', email: 'sari.karyawan@contoh.com', peran: Peran.karyawan);
+      repo.undangan['dewi@contoh.com'] = const Undangan(
+          email: 'dewi@contoh.com', usahaId: 'uid-uji',
+          namaUsaha: 'Dapur Contoh');
+      _aturLayar(tester, _ponsel);
+      await tester.pumpWidget(
+        const KelolaKateringApp(
+          halamanAwal: KaryawanScreen(emailPemilik: 'pemilik@contoh.com'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _simpan('11-kelola-karyawan-ponsel');
       debugDisableShadows = true;
     });
   });

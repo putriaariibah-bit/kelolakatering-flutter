@@ -1,7 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
+import '../data/berkas_ekspor.dart';
 
 import '../models/aturan_pesanan.dart';
 import '../models/pesanan.dart';
+import '../utils/ekspor_csv.dart';
 import '../utils/format.dart';
 import '../utils/theme.dart';
 import '../widgets/empty_state.dart';
@@ -19,11 +24,15 @@ class RekapScreen extends StatefulWidget {
   final bool memuat;
   final void Function(Pesanan pesanan)? onPesananTap;
 
+  /// Pengunduh berkas CSV; dapat diganti tiruan pada pengujian.
+  final UnduhBerkas unduh;
+
   const RekapScreen({
     super.key,
     required this.semua,
     this.memuat = false,
     this.onPesananTap,
+    this.unduh = unduhBerkas,
   });
 
   @override
@@ -46,6 +55,33 @@ class _RekapScreenState extends State<RekapScreen> {
     final sekarang = DateTime.now();
     _tahun = sekarang.year;
     _bulan = sekarang.month;
+  }
+
+  Future<void> _unduhCsv() async {
+    final pesan = ScaffoldMessenger.of(context);
+    final jumlah = EksporCsv.pilih(widget.semua, _tahun, _bulan).length;
+    final bulan = Format.bulanTahun(_tahun, _bulan);
+    if (jumlah == 0) {
+      pesan.showSnackBar(
+        SnackBar(content: Text('Tidak ada pesanan pada $bulan.')),
+      );
+      return;
+    }
+    final csv = EksporCsv.pesananBulan(widget.semua, _tahun, _bulan);
+    try {
+      await widget.unduh(
+        utf8.encode(csv),
+        EksporCsv.namaBerkas(_tahun, _bulan),
+        'text/csv',
+      );
+      pesan.showSnackBar(
+        SnackBar(content: Text('Data $bulan diunduh ($jumlah pesanan).')),
+      );
+    } catch (e) {
+      pesan.showSnackBar(
+        SnackBar(content: Text('Data tidak dapat diunduh: $e')),
+      );
+    }
   }
 
   void _geser(int arah) {
@@ -174,6 +210,16 @@ class _RekapScreenState extends State<RekapScreen> {
             tepi: tepi,
             judul: 'Rekap Bulanan',
             subjudul: 'Pendapatan menurut tanggal nota',
+            aksi: [
+              KepalaBiru.tombol(
+                key: const Key('unduh-csv'),
+                tooltip: 'Unduh data (CSV)',
+                ikon: Icons.download_outlined,
+                onPressed: () {
+                  if (!widget.memuat) _unduhCsv();
+                },
+              ),
+            ],
             bawah: Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(

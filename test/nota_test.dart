@@ -212,4 +212,15 @@ void main() {
     );
     expect(tiruan.dibagikan, ['Nota_Pelanggan_A_2026-11-03.png']);
   });
+
+  test('Pesan Simpan: web menyebut unduhan, Android menyebut Galeri', () {
+    expect(
+      NotaScreen.pesanSimpan(web: true, album: 'Mustika Ayu Catering'),
+      'Nota diunduh. Cek folder Unduhan.',
+    );
+    expect(
+      NotaScreen.pesanSimpan(web: false, album: 'Mustika Ayu Catering'),
+      'Nota tersimpan di Galeri, album Mustika Ayu Catering.',
+    );
+  });
 }

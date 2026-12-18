@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -16,6 +17,13 @@ class NotaScreen extends StatefulWidget {
   final Pesanan pesanan;
 
   const NotaScreen({super.key, required this.pesanan});
+
+  /// Pesan setelah tombol Simpan. Versi web mengunduh berkas lewat
+  /// peramban, sedangkan aplikasi Android menyimpannya ke Galeri.
+  static String pesanSimpan({required bool web, required String album}) =>
+      web
+      ? 'Nota diunduh. Cek folder Unduhan.'
+      : 'Nota tersimpan di Galeri, album $album.';
 
   @override
   State<NotaScreen> createState() => _NotaScreenState();
@@ -56,9 +64,10 @@ class _NotaScreenState extends State<NotaScreen> {
 
   void _simpan() => _jalankan(
     BerkasNota.instance.simpan,
-    pesanBerhasil:
-        'Nota tersimpan di Galeri, album '
-        '${BerkasNotaPerangkat.album}.',
+    pesanBerhasil: NotaScreen.pesanSimpan(
+      web: kIsWeb,
+      album: BerkasNotaPerangkat.album,
+    ),
     pesanGagal: 'Nota gagal disimpan.',
   );
 
